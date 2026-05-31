@@ -13,22 +13,34 @@ void loop() {
   // 1. Schalter einschalten
   digitalWrite(switchPin, HIGH);
   
-  // 2. Kurz warten, bis der 1nF Kondensator geladen ist (Simulation zeigt < 0.2ms, 1-2ms sind super sicher)
-  delay(2); 
+  // 2. Etwas Zeit zum Einschwingen geben (10 ms ist super sicher)
+  delay(10); 
   
-  // 3. Spannung messen
-  int rawADC = analogRead(analogPin);
-  float voltageIn = (rawADC * 3.3) / 4095.0;
+  // 3. Oversampling: 32 Messungen machen und aufaddieren
+  long adcSum = 0;
+  const int samples = 32;
   
-  // Umrechnung zurück auf die Batteriespannung (Teilerfaktor: (100k + 47k) / 47k = 3.127)
-  float batteryVoltage = voltageIn * 3.1276; 
+  for (int i = 0; i < samples; i++) {
+    adcSum += analogRead(analogPin);
+    delayMicroseconds(50); // Ganz kurze Pause zwischen den Messungen
+  }
+  
+  // Durchschnitt berechnen
+  float rawADC = (float)adcSum / samples;
   
   // 4. Schalter sofort wieder ausmachen, um Strom zu sparen
   digitalWrite(switchPin, LOW);
   
-  Serial.print("Batteriespannung: ");
-  Serial.println(batteryVoltage);
+  // Umrechnung in Spannung am Pin (3.3V / 4095)
+  float voltageIn = (rawADC * 3.3) / 4095.0;
   
-  // Warte z.B. 10 Sekunden bis zur nächsten Messung
+  // Umrechnung auf die echte Batteriespannung
+  // Wenn deine Werte jetzt noch leicht daneben liegen, kannst du die 3.1276 
+  // minimal anpassen (kalibrieren), bis es exakt mit deinem Multimeter übereinstimmt!
+  float batteryVoltage = voltageIn * 3.1276; 
+  
+  Serial.print("Batteriespannung: ");
+  Serial.println(batteryVoltage, 2); // Zeigt 2 Nachkommastellen an
+  
   delay(10000); 
 }
