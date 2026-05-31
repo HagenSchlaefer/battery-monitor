@@ -1,6 +1,6 @@
 #include <Arduino.h>
 
-const int switchPin = 2; // Beispiel-Pin für ESP32Out
+const int switchPin = 27; // Beispiel-Pin für ESP32Out
 const int analogPin = 0; // Beispiel-Pin für ESP32In
 
 void setup() {
