@@ -4,6 +4,8 @@ const int switchPin = 2; // Beispiel-Pin für ESP32Out
 const int analogPin = 0; // Beispiel-Pin für ESP32In
 
 void setup() {
+  pinMode(analogPin, INPUT);
+
   pinMode(switchPin, OUTPUT);
   digitalWrite(switchPin, LOW); // Standardmäßig aus
   Serial.begin(115200);
