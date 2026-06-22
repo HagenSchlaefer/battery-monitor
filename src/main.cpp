@@ -1,9 +1,10 @@
 #include <Arduino.h>
 
-const int switchPin = 27; // Beispiel-Pin für ESP32Out
-const int analogPin = 0; // Beispiel-Pin für ESP32In
+const int switchPin = 4; // Beispiel-Pin für ESP32Out
+const int analogPin = 27; // Beispiel-Pin für ESP32In
 
 void setup() {
+  analogSetAttenuation(ADC_0db); // Erlaubt Messungen bis ca. 1.1V am Pin, perfekt für die Spannungsteiler-Schaltung
   pinMode(analogPin, INPUT);
 
   pinMode(switchPin, OUTPUT);
@@ -33,13 +34,13 @@ void loop() {
   // 4. Schalter sofort wieder ausmachen, um Strom zu sparen
   digitalWrite(switchPin, LOW);
   
-  // Umrechnung in Spannung am Pin (3.3V / 4095)
-  float voltageIn = (rawADC * 3.3) / 4095.0;
+  // Umrechnung in Spannung am Pin (1.1V / 4095)
+  float voltageIn = (rawADC * 1.1) / 4095.0;
   
   // Umrechnung auf die echte Batteriespannung
   // Wenn deine Werte jetzt noch leicht daneben liegen, kannst du die 3.1276 
   // minimal anpassen (kalibrieren), bis es exakt mit deinem Multimeter übereinstimmt!
-  float batteryVoltage = voltageIn * 3.1276; 
+  float batteryVoltage = voltageIn * 10.55; // 11 ist der Faktor aus deinem Spannungsteiler (10k + 1k) but 10.55 ist der kalibrierte Faktor für genauere Messungen  
   
   Serial.print("Batteriespannung: ");
   Serial.println(batteryVoltage, 2); // Zeigt 2 Nachkommastellen an
